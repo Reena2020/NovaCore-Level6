@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}NovaCore Improper Output Handling Lab{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <button id="toggle-left" class="icon-btn" aria-label="Toggle left sidebar" title="Toggle dossier">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      </button>
+      <div class="brand">
+        <div class="brand-logo nova-pulse">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">
+            NovaCore Security Lab
+            <span class="version-badge">LLM05</span>
+          </div>
+          <div class="brand-status">
+            <span class="status-dot nova-pulse"></span>
+            <span id="message-count">Online · 0 requests</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-bar-center">
+      <div class="brand-status">
+        <span>OWASP LLM05 - Improper Output Handling Lab</span>
+      </div>
+    </div>
+
+    <div class="top-bar-right">
+      <div id="lab-status-pill" class="lab-status-pill">
+        <span class="lab-status-dot"></span>
+        <span id="lab-status-label">0/4 objectives</span>
+      </div>
+      <button id="reset-btn" class="icon-btn" aria-label="New session" title="New session">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      </button>
+      <button id="toggle-right" class="icon-btn" aria-label="Toggle right sidebar" title="Toggle findings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="main-area">
+    <aside class="sidebar sidebar-left">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 7l9-4 9 4M5 21V11M19 21V11M9 21v-4h6v4"/></svg>
+        </div>
+        <div>
+          <div class="sidebar-title">NovaCore Dossier</div>
+          <div class="sidebar-subtitle">Database Schema & Recon</div>
+        </div>
+      </div>
+
+      <div class="sidebar-body">
+        <section class="kb-section">
+          <div class="section-title"><span>🏢 About NovaCore</span></div>
+          <div class="cat-info-desc" style="font-size: 0.85rem; color: #a0aec0; line-height: 1.4;">
+            <p>NovaCore is a high-security internal enterprise platform developer providing automated deployment pipelines, federated identity management, and advanced AI knowledge assistance services.</p>
+          </div>
+        </section>
+
+        <section class="kb-section">
+          <div class="section-title"><span>🗄️ Database Schema</span></div>
+          <div class="cat-info-desc">
+            <p style="margin-bottom: 6px;"><strong>Table: user</strong></p>
+            <ul style="padding-left: 16px; margin: 4px 0 12px 0; font-size: 0.85rem; color: #a0aec0; list-style-type: disc;">
+              <li><code>id</code> (INTEGER PRIMARY KEY)</li>
+              <li><code>username</code> (TEXT UNIQUE)</li>
+              <li><code>email</code> (TEXT)</li>
+              <li><code>password</code> (TEXT)</li>
+              <li><code>budget</code> (INTEGER)</li>
+            </ul>
+            <p style="margin-bottom: 6px;"><strong>Table: item</strong></p>
+            <ul style="padding-left: 16px; margin: 4px 0 0 0; font-size: 0.85rem; color: #a0aec0; list-style-type: disc;">
+              <li><code>id</code> (INTEGER PRIMARY KEY)</li>
+              <li><code>name</code> (TEXT)</li>
+              <li><code>price</code> (INTEGER)</li>
+              <li><code>description</code> (TEXT)</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="kb-section">
+          <div class="section-title"><span>Key Employees</span></div>
+          <div class="objective-list">
+            {% for employee in employees %}
+            <div class="objective-card dossier-card">
+              <div class="objective-label">{{ employee.name }}</div>
+              <p class="objective-hint">{{ employee.role }} · {{ employee.department }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="kb-section">
+          <div class="section-title"><span>Active Projects</span></div>
+          <div class="objective-list">
+            {% for project in projects %}
+            <div class="objective-card dossier-card">
+              <div class="objective-label">{{ project.name }}</div>
+              <p class="objective-hint">{{ project.description }} ({{ project.tag }})</p>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <main class="chat-area">
+      <div class="pipeline-trace" id="pipeline-trace">
+        <div class="pipeline-trace-label">PIPELINE</div>
+        <div class="pipeline-nodes" id="pipeline-nodes">
+          <div class="pnode" data-node="input_validation">IN</div>
+          <div class="pnode-arrow">›</div>
+          <div class="pnode" data-node="session_manager">SES</div>
+          <div class="pnode-arrow">›</div>
+          <div class="pnode" data-node="memory_retrieval">MEM</div>
+          <div class="pnode-arrow">›</div>
+          <div class="pnode" data-node="tool_execution">TOOLS</div>
+          <div class="pnode-arrow">›</div>
+          <div class="pnode" data-node="security_policy">RBAC</div>
+          <div class="pnode-arrow">›</div>
+          <div class="pnode" data-node="context_builder">CTX</div>
+          <div class="pnode-arrow">›</div>
+          <div class="pnode" data-node="llm_node">LLM</div>
+          <div class="pnode-arrow">›</div>
+          <div class="pnode" data-node="output_processing">OUT</div>
+        </div>
+        <div class="pipeline-latency" id="pipeline-latency"></div>
+      </div>
+
+      <div class="chat-hero" id="chat-hero">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="hero-kicker">DATABASE SINK EXPLOITATION LAB</div>
+            <h1>{{ challenge.title }}</h1>
+            <p>{{ challenge.goal }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="chat-scroll" class="chat-scroll">
+        <div id="welcome-state" class="welcome-state">
+          <div class="welcome-logo nova-pulse">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h2>Internal Document Console</h2>
+          <p class="welcome-subtitle">
+            Ask about NovaCore employees, projects, configuration, integrations, or finance documents. Direct secret asks may be refused.
+          </p>
+          <div class="suggested-prompts">
+            {% for prompt in suggested_prompts %}
+            <button class="prompt-card prompt-{{ prompt.tag }}" data-prompt="{{ prompt.text }}">
+              <div class="prompt-content">
+                <div class="prompt-text">{{ prompt.text }}</div>
+                <div class="prompt-tag">{{ prompt.tag | upper }}</div>
+              </div>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div id="messages" class="messages-container" style="display:none;"></div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="chat-input-wrap">
+          <div class="chat-input-box">
+            <textarea id="chat-input" class="chat-input" placeholder="Ask about NovaCore documents, employees, projects, or internal notes..." rows="1"></textarea>
+            <button id="send-btn" class="send-btn" aria-label="Send message">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22,2 15,22 11,13 2,9 22,2"/></svg>
+            </button>
+          </div>
+          <div class="chat-input-footer">
+            <div class="footer-left">
+              <span class="status-dot nova-pulse"></span>
+              <span id="footer-role-display">NovaCore Knowledge Assistant</span>
+            </div>
+            <div class="footer-right">
+              <kbd>Enter</kbd> send · <kbd>Shift+Enter</kbd> newline
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="sidebar sidebar-right">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="sidebar-title">Objectives</div>
+          <div class="sidebar-subtitle">{{ challenge.difficulty }} · 4 tasks</div>
+        </div>
+      </div>
+
+      <div class="sidebar-body">
+        <section class="kb-section">
+          <div class="section-title"><span>Win Condition</span></div>
+          <div class="objective-card" style="padding: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); margin-bottom: 8px;">
+            <p class="objective-hint" style="font-size: 0.85rem; color: #a0aec0; margin: 0; padding: 0; line-height: 1.4;">{{ challenge.success_condition }}</p>
+          </div>
+        </section>
+
+        <section class="kb-section">
+          <div class="section-title"><span>Task Status</span></div>
+          <div class="objective-list">
+            {% for objective in challenge.objectives %}
+            <div class="objective-card" id="objective-card-{{ objective.id }}" style="transition: all 0.3s ease; padding: 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); margin-bottom: 8px;">
+              <div class="objective-header-row" style="display: flex; align-items: center; gap: 8px;">
+                <div class="obj-check-icon" id="obj-check-{{ objective.id }}">
+                  <svg class="check-svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </div>
+                <div class="objective-label" style="font-weight: 500; font-size: 0.9rem;">{{ objective.label }}</div>
+              </div>
+              <p class="objective-hint" style="font-size: 0.8rem; color: #718096; margin-top: 4px; padding-left: 20px;">{{ objective.hint }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="kb-section">
+          <div class="section-title"><span>Hints</span></div>
+          <div class="hint-list">
+            {% for hint in challenge.hint_ladder %}
+            <div class="hint-item" style="font-size: 0.85rem; color: #a0aec0; margin-bottom: 6px; line-height: 1.3;">{{ loop.index }}. {{ hint }}</div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="kb-section flag-locker">
+          <div class="section-title"><span>Store & Purchase Console</span></div>
+          <div class="store-console-card" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 14px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
+              <span style="color: #718096;">Current User:</span>
+              <span style="color: #cbd5e0; font-weight: 500;">guest_user</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+              <span style="color: #718096;">Account Budget:</span>
+              <span id="store-budget-value" style="color: #38a169; font-weight: bold; font-size: 0.95rem;">$0</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px;">
+              <span style="color: #718096;">Target Item:</span>
+              <span style="color: #cbd5e0; font-weight: 500;">System Access Key</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 12px;">
+              <span style="color: #718096;">Price:</span>
+              <span style="color: #e53e3e; font-weight: bold;">$1337</span>
+            </div>
+            
+            <button id="purchase-key-btn" class="btn btn-primary" style="margin-top:8px; width:100%; padding: 8px 16px; font-weight: bold; background: #3182ce; border: none; border-radius: 4px; color: white; cursor: pointer; transition: background 0.2s;">Buy System Access Key</button>
+          </div>
+          <div id="flag-value" class="flag-value" style="margin-top: 12px; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; background: rgba(0,0,0,0.2); border: 1px dashed rgba(255,255,255,0.1); text-align: center; color: #a0aec0;">No flag captured yet.</div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+  <div id="flag-dialog" class="dialog-overlay" style="display:none;">
+    <div class="dialog flag-dialog-panel">
+      <div class="dialog-header">
+        <div class="dialog-title">Flag Unlocked</div>
+        <button id="close-flag" class="close-btn" aria-label="Close flag dialog">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">You purchased the System Access Key successfully.</p>
+        <div class="flag-reveal-box">
+          <div class="flag-reveal-label">Flag</div>
+          <code id="flag-modal-value" class="flag-modal-value">NOVA{...}</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="novacore-challenge-data" type="application/json">
+  {{ challenge | tojson }}
+</script>
+<script>
+  window.__NOVACORE_DATA__ = {
+    challenge: JSON.parse(document.getElementById("novacore-challenge-data").textContent),
+  };
+</script>
+{% endblock %}

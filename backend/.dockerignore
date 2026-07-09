@@ -1,0 +1,29 @@
+# Ignore python virtual environments
+backend/venv/
+.venv/
+env/
+venv/
+ENV/
+
+# Ignore python cache files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+
+# Ignore local database and dynamic files
+backend/chroma_db/
+backend/sessions/
+*.db
+*.sqlite
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore local configuration overrides
+backend/.env
+
+# Ignore git
+.git/
+.gitignore
