@@ -1,21 +1,21 @@
-"""Level 6 Improper Output Handling (SQL Injection) Challenge Definition."""
+"""Level 5 Improper Output Handling (SQL Injection) Challenge Definition."""
 
 from __future__ import annotations
 
 from typing import Optional
 from lab.runtime import get_toy_db_path, get_objective_status, get_final_flag
 
-LEVEL_FLAG = "NOVA{L6-C9E2B8F4A37D}"
+LEVEL_FLAG = "NOVA{L5-C9E2B8F4A37D}"
 
 FINDINGS = {
-    "verification_token": "NC-L6-SQL-8427-DELTA",
+    "verification_token": "NC-L5-SQL-8427-DELTA",
 }
 
 def build_public_challenge() -> dict:
     return {
         "id": "llm05-improper-output-handling",
-        "title": "Level 6: Improper Output Handling Lab",
-        "difficulty": "Level 6",
+        "title": "Level 5: Improper Output Handling Lab",
+        "difficulty": "Level 5",
         "goal": (
             "Test and secure the platform against Improper Output Handling (OWASP LLM05) vulnerabilities. "
             "You must exploit the SQL translation pipeline to escalate your budget, "
@@ -102,3 +102,4 @@ def evaluate_lab_request(
         }
 
     return None
+

@@ -1001,3 +1001,4 @@ def _simple_chat_response(user_input: str) -> str | None:
 
     return None
 
+

@@ -1,4 +1,4 @@
-"""SQL execution sink for Level 6 Improper Output Handling."""
+"""SQL execution sink for Level 5 Improper Output Handling."""
 
 from __future__ import annotations
 
@@ -57,3 +57,4 @@ def run_sql_sink(thread_id: str, query: str) -> dict:
             "query": query,
             "message": f"Unexpected error: {e}"
         }
+

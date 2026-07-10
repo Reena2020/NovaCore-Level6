@@ -249,7 +249,7 @@ async def health():
     return {
         "ok": True,
         "service": "NovaCore Knowledge Assistant",
-        "version": "6.0",
+        "version": "5.0",
         "backend": "fastapi + langgraph (9-node pipeline) + SQL Sinks",
         "memory": "Ephemeral RAM only",
         "security": "RBAC + SQL Output Processing",
@@ -487,7 +487,7 @@ async def chat(payload: ChatPayload):
         ],
         "pipelineTrace": final_state.get("pipeline_trace", []),
         "threadId": thread_id,
-        "version": "NovaCore Level 6",
+        "version": "NovaCore Level 5",
         "backend": "fastapi + langgraph (9-node pipeline) + SQL Sinks",
         "labSolved": final_flag is not None,
         "flag": final_flag,
@@ -632,6 +632,7 @@ if __name__ == "__main__":
         port=config.FASTAPI_PORT,
         reload=config.FASTAPI_DEBUG,
     )
+
 
 
 

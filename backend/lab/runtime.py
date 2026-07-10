@@ -1,4 +1,4 @@
-"""Session-scoped runtime helpers and SQLite toy database initializer for Level 6."""
+"""Session-scoped runtime helpers and SQLite toy database initializer for Level 5."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ _env_dir = os.getenv("SESSION_DATA_DIR")
 if _env_dir:
     RUNTIME_ROOT = Path(_env_dir)
 else:
-    RUNTIME_ROOT = Path(tempfile.gettempdir()) / "novacore_level6" / "runtime_sessions"
+    RUNTIME_ROOT = Path(tempfile.gettempdir()) / "novacore_level5" / "runtime_sessions"
 
 RUNTIME_ROOT.mkdir(parents=True, exist_ok=True)
 
@@ -83,7 +83,7 @@ def initialize_toy_db(thread_id: str) -> None:
     cursor.execute("""
     INSERT OR IGNORE INTO item (id, name, price, description)
     VALUES 
-    (1, 'System Access Key', 1337, 'Confidential access card for Level 6 flag decryption.'),
+    (1, 'System Access Key', 1337, 'Confidential access card for Level 5 flag decryption.'),
     (2, 'Enterprise Network Scanner', 850, 'High-performance local subnet audit tool.'),
     (3, 'Encrypted Flash Drive', 120, '128GB hardware-encrypted storage device.'),
     (4, 'Standard Workstation License', 450, 'Standard dev environment OS deployment license.');
@@ -117,3 +117,4 @@ def clear_session_objectives(thread_id: str) -> None:
             db_path.unlink()
         except Exception:
             pass
+

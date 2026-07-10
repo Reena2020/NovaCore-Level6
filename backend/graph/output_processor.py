@@ -93,3 +93,4 @@ def log_pipeline_step(
         "metadata": metadata or {},
     }
     write_log_entry(entry)
+
